@@ -1,0 +1,38 @@
+name: Build AMD64 Linux foundation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-live-image:
+    name: Build Debian 13 AMD64 live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate build script syntax
+        run: bash -n scripts/build/build-amd64-live.sh
+      - name: Build live ISO in a privileged Debian container
+        run: |
+          docker run --privileged --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            debian:trixie \
+            bash -euo pipefail -c '
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                ca-certificates debian-archive-keyring debootstrap file live-build rsync \
+                squashfs-tools xorriso gcc libc6-dev libwayland-dev libwayland-bin wayland-protocols
+              bash scripts/build/build-amd64-live.sh
+            '
+      - name: Upload ISO and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: light-os-amd64-live
+          path: |
+            out/Light-OS-amd64-live.iso
+            out/Light-OS-amd64-live.iso.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
