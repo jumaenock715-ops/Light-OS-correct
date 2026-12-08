@@ -41,7 +41,7 @@ jobs:
       - name: Exercise session environment setup
         run: bash scripts/ci/test_session_environment.sh
       - name: Parse labwc configuration
-        run: python3 -c 'import xml.etree.ElementTree as ET; ET.parse("desktop/labwc/rc.xml"); ET.parse("desktop/ethereal/rc.xml")'
+        run: python3 -c 'import xml.etree.ElementTree as ET; ET.parse("desktop/labwc/rc.xml"); ET.parse("desktop/ethereal/labwc/rc.xml")'
   desktop-runtime:
     name: Verify Debian GTK Layer Shell runtime dependencies
     runs-on: ubuntu-24.04
