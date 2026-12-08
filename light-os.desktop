@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Light OS
+Comment=Light OS Normal User desktop session
+Exec=/usr/bin/light-session
+Type=Application
+DesktopNames=LightOS

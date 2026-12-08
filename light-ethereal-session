@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Start the Ethereal User (Android) Wayland session on its own virtual terminal.
+# This runs as the separate `ethereal` account, so it can stay alive in the
+# background while the Normal User's session is in front, and vice versa.
+set -eu
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "$XDG_RUNTIME_DIR" ]; then
+    echo "Ethereal session requires a valid XDG_RUNTIME_DIR." >&2
+    exit 1
+fi
+export XDG_CURRENT_DESKTOP=LightOS-Ethereal
+export XDG_SESSION_DESKTOP=light-ethereal
+export XDG_SESSION_TYPE=wayland
+exec dbus-run-session -- labwc -C /etc/xdg/light-ethereal/labwc

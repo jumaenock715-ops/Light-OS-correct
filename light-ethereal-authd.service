@@ -1,0 +1,23 @@
+[Unit]
+Description=Light OS Ethereal User gate (PIN/password check and session switching)
+After=systemd-logind.service dbus.service
+Wants=systemd-logind.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/lib/light-os/light_ethereal_authd.py
+RuntimeDirectory=light-os
+RuntimeDirectoryPreserve=yes
+StateDirectory=light-os
+StateDirectoryMode=0700
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

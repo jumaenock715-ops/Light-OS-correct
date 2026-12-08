@@ -1,0 +1,22 @@
+# Build outputs
+/build/*
+!/build/live-build/
+/out/
+/dist/
+*.iso
+*.img
+*.qcow2
+*.raw
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

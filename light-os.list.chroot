@@ -1,0 +1,74 @@
+# Light OS AMD64 foundation and first graphical desktop package set.
+linux-image-amd64
+live-boot
+live-config
+live-config-systemd
+systemd
+systemd-sysv
+dbus
+dbus-user-session
+network-manager
+wpasupplicant
+sudo
+ca-certificates
+curl
+wget
+iproute2
+iputils-ping
+pciutils
+usbutils
+lshw
+nano
+vim-tiny
+less
+procps
+psmisc
+util-linux
+bash-completion
+locales
+openssh-client
+efibootmgr
+firmware-linux-free
+firmware-misc-nonfree
+
+# Wayland compositor and compatibility layer
+labwc
+wtype
+xwayland
+foot
+swaybg
+
+# Native desktop applications: real launch targets, not placeholder entries
+thunar
+mousepad
+gnome-calculator
+pavucontrol
+network-manager-gnome
+
+# Light Shell runtime
+python3
+python3-gi
+gir1.2-gtk-4.0
+gir1.2-gtk4layershell-1.0
+libgtk4-layer-shell0
+adwaita-icon-theme
+hicolor-icon-theme
+sound-theme-freedesktop
+fonts-dejavu-core
+
+# Host audio and desktop portals
+pipewire
+pipewire-bin
+pipewire-pulse
+wireplumber
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+
+# Authentication agent
+polkitd
+lxqt-policykit
+
+# Ethereal User (Android) quick settings: real brightness and power-profile control
+brightnessctl
+power-profiles-daemon

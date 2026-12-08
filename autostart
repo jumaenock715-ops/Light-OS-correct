@@ -1,0 +1,20 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Publish the compositor's environment to D-Bus activation and systemd user services.
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --systemd \
+        WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP \
+        XDG_SESSION_TYPE XDG_RUNTIME_DIR || {
+            echo "Light OS: user service manager environment import failed" >&2
+            dbus-update-activation-environment \
+                WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP \
+                XDG_SESSION_TYPE XDG_RUNTIME_DIR || true
+        }
+else
+    echo "Light OS: dbus-update-activation-environment is unavailable" >&2
+fi
+# Start a neutral desktop background and the unprivileged Light Shell.
+if command -v swaybg >/dev/null 2>&1; then
+    swaybg -c '#101827' &
+fi
+light-shell &

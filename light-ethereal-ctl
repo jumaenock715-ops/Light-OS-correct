@@ -1,0 +1,16 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: Apache-2.0
+"""light-ethereal-ctl status|leave — talk to light-ethereal-authd from a shell or a key binding."""
+import json
+import sys
+
+sys.path.insert(0, "/usr/lib/light-os")
+from light_ethereal_client import EtherealClient  # noqa: E402
+
+COMMANDS = {"status", "leave"}
+if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:
+    print("usage: light-ethereal-ctl status|leave", file=sys.stderr)
+    raise SystemExit(2)
+reply = EtherealClient().call(sys.argv[1], timeout=15)
+print(json.dumps(reply))
+raise SystemExit(0 if reply.get("ok") else 1)

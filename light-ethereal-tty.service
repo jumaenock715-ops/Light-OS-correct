@@ -1,0 +1,18 @@
+[Unit]
+Description=Ethereal User session on tty2 (started on demand by light-ethereal-authd)
+After=systemd-user-sessions.service systemd-logind.service getty@tty2.service
+Conflicts=getty@tty2.service
+
+[Service]
+# Autologin is safe here only because light-ethereal-authd starts this unit after the PIN or
+# password check; the session then locks itself whenever it is not the active one.
+ExecStart=-/sbin/agetty -o '-p -- \\u' --noclear --autologin ethereal tty2 $TERM
+Type=idle
+Restart=no
+UtmpIdentifier=tty2
+TTYPath=/dev/tty2
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+IgnoreSIGPIPE=no
+SendSIGHUP=yes

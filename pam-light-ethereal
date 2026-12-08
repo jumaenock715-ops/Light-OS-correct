@@ -1,0 +1,4 @@
+# PAM service used by light-ethereal-authd to verify the Ethereal account password
+# (and the owner's own password during first-time PIN setup).
+@include common-auth
+@include common-account

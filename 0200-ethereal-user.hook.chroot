@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Create the separate Ethereal User account and enable its gate service.
+set -eu
+if ! id ethereal >/dev/null 2>&1; then
+    adduser --disabled-password --gecos "Ethereal User" --shell /bin/bash ethereal
+fi
+# Own data store, unreadable by the Normal User; no sudo, no password (the PIN gate and PAM decide).
+chmod 0700 /home/ethereal
+for group in audio video render; do
+    getent group "$group" >/dev/null 2>&1 && adduser ethereal "$group" || true
+done
+install -d -m 0700 /var/lib/light-os
+systemctl enable light-ethereal-authd.service
