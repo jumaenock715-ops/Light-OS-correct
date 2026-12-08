@@ -97,5 +97,6 @@ if width < 640 or height < 480:
     raise SystemExit(f"SMOKE FAIL: screenshot dimensions are too small: {width}x{height}")
 print(f"SCREENSHOT PASS: {width}x{height}, {len(data)} bytes")
 PY
+python3 "${ROOT}/scripts/ci/test_notification_service.py" || fail "notification D-Bus service test failed"
 python3 -m unittest tests.test_light_alerts -v || fail "notification alert policy/audio tests failed"
 printf 'SMOKE PASS\n'
