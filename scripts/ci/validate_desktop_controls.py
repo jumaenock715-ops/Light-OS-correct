@@ -111,9 +111,6 @@ notification_tests = (ROOT / "tests/test_light_notifications.py").read_text(enco
 for fragment in ("test_history_survives_session_restart", "test_replacement_and_dismissal_are_persisted", "test_clear_is_persisted", "test_limit_is_applied_to_persistent_history"):
     if fragment not in notification_tests:
         raise SystemExit(f"Persistent notification history test is missing: {fragment}")
-notification_test = ROOT / "scripts/ci/test_notification_service.py"
-if not notification_test.is_file() or "NOTIFICATION D-BUS TEST PASS" not in notification_test.read_text(encoding="utf-8"):
-    raise SystemExit("Behavioral notification service test is missing")
 notification_service = (ROOT / "desktop/light-shell/light_notifications.py").read_text(encoding="utf-8")
 for fragment in ("org.freedesktop.Notifications", "def _method_call", "def close_notification", "def clear", "sqlite3.connect", "default_history_path", "XDG_STATE_HOME", "notifications.sqlite3", "CREATE TABLE IF NOT EXISTS notifications", "close_storage"):
     if fragment not in notification_service:

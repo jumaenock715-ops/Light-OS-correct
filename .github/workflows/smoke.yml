@@ -14,20 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run headless graphical session in Debian Trixie
+        env:
+          PYTHONPATH: desktop/light-shell
         run: |
           mkdir -p smoke-out
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/workspace" --workdir /workspace \
-            --env SMOKE_OUT=/workspace/smoke-out \
-            debian:trixie bash -euo pipefail -c '
-              apt-get update
-              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-                labwc grim swaybg dbus dbus-daemon python3 python3-gi gir1.2-gtk-4.0 \
-                gir1.2-gtk4layershell-1.0 libgtk4-layer-shell0 adwaita-icon-theme \
-                gcc libc6-dev libwayland-dev libwayland-bin wayland-protocols \
-                network-manager wireplumber foot
-              bash scripts/ci/smoke_labwc.sh
-            '
+          docker run --rm --volume "$GITHUB_WORKSPACE:/workspace" --workdir /workspace --env SMOKE_OUT=/workspace/smoke-out --env PYTHONPATH=/workspace/desktop/light-shell debian:trixie bash -euo pipefail -c '
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends labwc grim swaybg dbus dbus-daemon python3 python3-gi gir1.2-gtk-4.0 gir1.2-gtk4layershell-1.0 libgtk4-layer-shell0 adwaita-icon-theme gcc libc6-dev libwayland-dev libwayland-bin wayland-protocols network-manager wireplumber foot
+            bash scripts/ci/smoke_labwc.sh
+          '
       - name: Upload logs and screenshot
         if: always()
         uses: actions/upload-artifact@v4

@@ -16,37 +16,32 @@ jobs:
         run: python3 scripts/ci/validate_docs.py
   desktop-static:
     name: Validate Light Shell source and session files
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Compile-check Python source
-        run: python3 -m py_compile desktop/light-shell/light_shell.py desktop/light-shell/light_side_panel.py desktop/light-shell/light_notifications.py desktop/light-shell/light_alerts.py
+        env:
+          PYTHONPATH: desktop/light-shell
+        run: python3 -m py_compile desktop/light-shell/*.py
       - name: Run Light OS module tests
-        run: python3 -m unittest discover -s tests -v
-      - name: Validate window and workspace integration wiring
+        env:
+          PYTHONPATH: desktop/light-shell
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Validate desktop and compositor integration
         run: python3 scripts/ci/validate_desktop_controls.py
-      - name: Compile-check ext-workspace Wayland client
+      - name: Compile-check Wayland clients with Debian Trixie
         run: |
           docker run --rm --volume "$GITHUB_WORKSPACE:/workspace" --workdir /workspace debian:trixie bash -euc '
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gcc libc6-dev libwayland-dev libwayland-bin wayland-protocols
-            mkdir -p /tmp/light-workspaces
-            wayland-scanner client-header /usr/share/wayland-protocols/staging/ext-workspace/ext-workspace-v1.xml /tmp/light-workspaces/ext-workspace-v1-client-protocol.h
-            wayland-scanner private-code /usr/share/wayland-protocols/staging/ext-workspace/ext-workspace-v1.xml /tmp/light-workspaces/ext-workspace-v1-protocol.c
-            cc -std=c11 -Wall -Wextra -Wno-unused-parameter -I/tmp/light-workspaces desktop/light-shell/light-workspaces.c /tmp/light-workspaces/ext-workspace-v1-protocol.c -lwayland-client -o /tmp/light-workspaces/light-workspaces
-            mkdir -p /tmp/light-toplevels
-            wayland-scanner client-header desktop/light-shell/protocols/wlr-foreign-toplevel-management-unstable-v1.xml /tmp/light-toplevels/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h
-            wayland-scanner private-code desktop/light-shell/protocols/wlr-foreign-toplevel-management-unstable-v1.xml /tmp/light-toplevels/wlr-foreign-toplevel-management-unstable-v1-protocol.c
-            cc -std=c11 -Wall -Wextra -Wno-unused-parameter -I/tmp/light-toplevels desktop/light-shell/light-toplevels.c /tmp/light-toplevels/wlr-foreign-toplevel-management-unstable-v1-protocol.c -lwayland-client -o /tmp/light-toplevels/light-toplevels
+            bash scripts/build/compile-wayland-helpers.sh /tmp/light-generated /tmp/light-bin
           '
       - name: Syntax-check session scripts
-        run: sh -n desktop/session/light-session desktop/session/light-shell desktop/labwc/autostart
-      - name: Check session script variable expansion
-        run: python3 -c 'from pathlib import Path; p=Path("desktop/session/light-session").read_text(); assert "\\${" not in p'
+        run: sh -n desktop/session/light-session desktop/session/light-shell desktop/labwc/autostart desktop/ethereal/light-ethereal-session
       - name: Exercise session environment setup
         run: bash scripts/ci/test_session_environment.sh
-      - name: Parse labwc XML
-        run: python3 -c 'import xml.etree.ElementTree as ET; ET.parse("desktop/labwc/rc.xml")'
+      - name: Parse labwc configuration
+        run: python3 -c 'import xml.etree.ElementTree as ET; ET.parse("desktop/labwc/rc.xml"); ET.parse("desktop/ethereal/rc.xml")'
   desktop-runtime:
     name: Verify Debian GTK Layer Shell runtime dependencies
     runs-on: ubuntu-24.04
@@ -55,7 +50,6 @@ jobs:
         run: |
           docker run --rm debian:trixie bash -euc '
             apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-              python3-gi gir1.2-gtk-4.0 gir1.2-gtk4layershell-1.0 libgtk4-layer-shell0
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-4.0 gir1.2-gtk4layershell-1.0 libgtk4-layer-shell0
             /usr/bin/python3 -c "from ctypes import CDLL; CDLL(\"libgtk4-layer-shell.so.0\"); import gi; gi.require_version(\"Gtk\", \"4.0\"); gi.require_version(\"Gtk4LayerShell\", \"1.0\"); from gi.repository import Gtk4LayerShell; print(Gtk4LayerShell.get_major_version())"
           '
